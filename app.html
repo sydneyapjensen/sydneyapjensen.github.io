@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minefield</title>
+    <style>
+        /* Bright lawn theme:
+           sunny cream page, fresh lime-green squares, light sand dirt, red mines */
+        body {
+            background-color: #fff8e1;
+            font-family: Georgia, serif;
+            color: #1f2b1c;
+            margin: 0;
+            text-align: center;
+        }
+
+        .top-links {
+            background-color: #2e7d32;
+            padding: 12px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .top-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        .top-links a:hover {
+            text-decoration: underline;
+        }
+
+        h1 {
+            color: #1b5e20;
+            font-size: 40px;
+            margin-bottom: 5px;
+        }
+
+        .intro {
+            font-size: 18px;
+            color: #33472f;
+        }
+
+        .game-box {
+            background-color: white;
+            display: inline-block;
+            margin: 20px auto;
+            padding: 20px;
+            border: 4px solid #8bc34a;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .best-time {
+            margin-bottom: 10px;
+            font-size: 18px;
+            color: #33691e;
+        }
+
+        #message {
+            min-height: 28px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .difficulty-row {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        #difficulty {
+            font-family: Georgia, serif;
+            font-size: 16px;
+            padding: 6px 10px;
+            border: 2px solid #689f38;
+            border-radius: 6px;
+            background-color: white;
+            color: #1f2b1c;
+            cursor: pointer;
+        }
+
+        /* Wider boards can scroll sideways on small screens */
+        .board-wrap {
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+        #board {
+            --cell-size: 40px;
+            display: inline-grid;
+            gap: 3px;
+            user-select: none;
+        }
+
+        /* Unrevealed squares look like fresh grass */
+        .cell {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            background-color: #8bc34a;
+            border: 2px solid #689f38;
+            border-radius: 6px;
+            font-size: calc(var(--cell-size) * 0.5);
+            font-weight: bold;
+            font-family: Georgia, serif;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .cell:hover {
+            background-color: #a5d66a;
+        }
+
+        /* Dug-up squares look like light sand */
+        .cell.revealed {
+            background-color: #f5e6c4;
+            border-color: #e0cb98;
+            cursor: default;
+        }
+
+        .cell.mine {
+            background-color: #e53935;
+            border-color: #b71c1c;
+        }
+
+        .cell.wrong {
+            background-color: #f5b7b1;
+        }
+
+        /* Number colors: all dark enough to read on sand */
+        .n1 { color: #1565c0; }
+        .n2 { color: #2e7d32; }
+        .n3 { color: #c62828; }
+        .n4 { color: #4a148c; }
+        .n5 { color: #6d4c00; }
+        .n6 { color: #00695c; }
+        .n7 { color: #212121; }
+        .n8 { color: #555555; }
+
+        .buttons {
+            margin-top: 15px;
+        }
+
+        button.control {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 16px;
+            font-family: Georgia, serif;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+
+        button.control:hover {
+            background-color: #388e3c;
+        }
+
+        button.control.active {
+            background-color: #e53935;
+        }
+
+        .help {
+            max-width: 420px;
+            margin: 0 auto 30px auto;
+            padding: 5px 20px;
+            background-color: white;
+            border: 3px solid #c5e1a5;
+            border-radius: 10px;
+            font-size: 16px;
+            color: #33472f;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-links">
+        <a href="index.html">Home</a> |
+        <a href="scratch.html">My Reading Page</a>
+    </div>
+
+    <h1>Minefield</h1>
+    <p class="intro">Find every safe square without hitting a mine!</p>
+
+    <div class="game-box">
+        <div class="difficulty-row">
+            <label for="difficulty">Difficulty: </label>
+            <select id="difficulty">
+                <option value="easy">Easy (9x9, 10 mines)</option>
+                <option value="medium">Medium (16x16, 40 mines)</option>
+                <option value="hard">Hard (20x20, 80 mines)</option>
+            </select>
+        </div>
+
+        <div class="info-bar">
+            <div>Mines left: <span id="mines-left">10</span></div>
+            <div>Time: <span id="timer">0</span></div>
+        </div>
+
+        <div class="best-time">Best time: <span id="best-time">--</span></div>
+
+        <div id="message"></div>
+
+        <div class="board-wrap">
+            <div id="board"></div>
+        </div>
+
+        <div class="buttons">
+            <button class="control" id="restart">New Game</button>
+            <button class="control" id="flag-mode">Flag Mode: Off</button>
+        </div>
+    </div>
+
+    <div class="help">
+        <p><strong>How to play:</strong> Click a square to dig. A number tells you how many mines touch that square (including diagonals). Right-click, or turn on Flag Mode, to mark a square you think is a mine. Reveal every safe square to win.</p>
+    </div>
+
+    <script>
+        // ---------- Settings (change these to customize the game!) ----------
+        // Each level: rows, columns, number of mines, and square size in pixels
+        const LEVELS = {
+            easy:   { rows: 9,  cols: 9,  mines: 10, cell: 40 },
+            medium: { rows: 16, cols: 16, mines: 40, cell: 32 },
+            hard:   { rows: 20, cols: 20, mines: 80, cell: 28 }
+        };
+
+        let ROWS = LEVELS.easy.rows;
+        let COLS = LEVELS.easy.cols;
+        let MINES = LEVELS.easy.mines;
+
+        // ---------- Game state ----------
+        let board = [];          // each cell: {mine, revealed, flagged, count}
+        let gameOver = false;
+        let firstClick = true;
+        let flagsPlaced = 0;
+        let flagMode = false;
+        let timerId = null;
+        let seconds = 0;
+
+        const boardEl = document.getElementById("board");
+        const messageEl = document.getElementById("message");
+        const minesLeftEl = document.getElementById("mines-left");
+        const timerEl = document.getElementById("timer");
+        const flagBtn = document.getElementById("flag-mode");
+        const difficultyEl = document.getElementById("difficulty");
+        const bestTimeEl = document.getElementById("best-time");
+
+        // ---------- Best times (saved in this browser, one per level) ----------
+        function loadBestTimes() {
+            try {
+                return JSON.parse(localStorage.getItem("minefieldBestTimes")) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveBestTimes(times) {
+            try {
+                localStorage.setItem("minefieldBestTimes", JSON.stringify(times));
+            } catch (e) {
+                // Saving isn't available here, but the game still works
+            }
+        }
+
+        function showBestTime() {
+            const best = loadBestTimes()[difficultyEl.value];
+            bestTimeEl.textContent = best !== undefined ? best + " seconds" : "--";
+        }
+
+        // ---------- Setup ----------
+        function newGame() {
+            // Read the chosen difficulty and size the board to match
+            const level = LEVELS[difficultyEl.value];
+            ROWS = level.rows;
+            COLS = level.cols;
+            MINES = level.mines;
+            boardEl.style.setProperty("--cell-size", level.cell + "px");
+            boardEl.style.gridTemplateColumns = "repeat(" + COLS + ", var(--cell-size))";
+            boardEl.style.gridTemplateRows = "repeat(" + ROWS + ", var(--cell-size))";
+
+            clearInterval(timerId);
+            timerId = null;
+            seconds = 0;
+            timerEl.textContent = 0;
+            gameOver = false;
+            firstClick = true;
+            flagsPlaced = 0;
+            messageEl.textContent = "";
+            messageEl.style.color = "#1f2b1c";
+            minesLeftEl.textContent = MINES;
+            showBestTime();
+
+            board = [];
+            for (let r = 0; r < ROWS; r++) {
+                const row = [];
+                for (let c = 0; c < COLS; c++) {
+                    row.push({ mine: false, revealed: false, flagged: false, count: 0 });
+                }
+                board.push(row);
+            }
+            draw();
+        }
+
+        // Mines are placed AFTER the first click so your first click is always safe
+        function placeMines(safeR, safeC) {
+            let placed = 0;
+            while (placed < MINES) {
+                const r = Math.floor(Math.random() * ROWS);
+                const c = Math.floor(Math.random() * COLS);
+                const nearFirstClick = Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1;
+                if (!board[r][c].mine && !nearFirstClick) {
+                    board[r][c].mine = true;
+                    placed++;
+                }
+            }
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    board[r][c].count = countNeighborMines(r, c);
+                }
+            }
+        }
+
+        function neighbors(r, c) {
+            const list = [];
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    if (dr === 0 && dc === 0) continue;
+                    const nr = r + dr;
+                    const nc = c + dc;
+                    if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                        list.push([nr, nc]);
+                    }
+                }
+            }
+            return list;
+        }
+
+        function countNeighborMines(r, c) {
+            return neighbors(r, c).filter(([nr, nc]) => board[nr][nc].mine).length;
+        }
+
+        // ---------- Actions ----------
+        function startTimer() {
+            if (timerId === null) {
+                timerId = setInterval(() => {
+                    seconds++;
+                    timerEl.textContent = seconds;
+                }, 1000);
+            }
+        }
+
+        function reveal(r, c) {
+            const cell = board[r][c];
+            if (cell.revealed || cell.flagged) return;
+            cell.revealed = true;
+
+            // Empty square: automatically reveal the squares around it
+            if (!cell.mine && cell.count === 0) {
+                neighbors(r, c).forEach(([nr, nc]) => reveal(nr, nc));
+            }
+        }
+
+        function handleClick(r, c) {
+            if (gameOver) return;
+
+            if (flagMode) {
+                toggleFlag(r, c);
+                return;
+            }
+
+            const cell = board[r][c];
+            if (cell.flagged || cell.revealed) return;
+
+            if (firstClick) {
+                placeMines(r, c);
+                firstClick = false;
+                startTimer();
+            }
+
+            if (cell.mine) {
+                lose();
+                return;
+            }
+
+            reveal(r, c);
+            draw();
+            checkWin();
+        }
+
+        function toggleFlag(r, c) {
+            if (gameOver) return;
+            const cell = board[r][c];
+            if (cell.revealed) return;
+
+            if (cell.flagged) {
+                cell.flagged = false;
+                flagsPlaced--;
+            } else {
+                cell.flagged = true;
+                flagsPlaced++;
+            }
+            minesLeftEl.textContent = MINES - flagsPlaced;
+            draw();
+        }
+
+        function lose() {
+            gameOver = true;
+            clearInterval(timerId);
+            // Show all mines
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (board[r][c].mine) board[r][c].revealed = true;
+                }
+            }
+            messageEl.textContent = "Boom! You hit a mine.";
+            messageEl.style.color = "#c62828";
+            draw();
+        }
+
+        function checkWin() {
+            let safeLeft = 0;
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (!board[r][c].mine && !board[r][c].revealed) safeLeft++;
+                }
+            }
+            if (safeLeft === 0) {
+                gameOver = true;
+                clearInterval(timerId);
+                let message = "You win! Cleared in " + seconds + " seconds.";
+
+                // Save the time if it's the first win or beats the old record for this level
+                const times = loadBestTimes();
+                const level = difficultyEl.value;
+                if (times[level] === undefined || seconds < times[level]) {
+                    times[level] = seconds;
+                    saveBestTimes(times);
+                    message += " New best time!";
+                }
+
+                messageEl.textContent = message;
+                messageEl.style.color = "#2e7d32";
+                showBestTime();
+            }
+        }
+
+        // ---------- Drawing ----------
+        function draw() {
+            boardEl.innerHTML = "";
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const cell = board[r][c];
+                    const btn = document.createElement("button");
+                    btn.className = "cell";
+
+                    if (cell.revealed) {
+                        btn.classList.add("revealed");
+                        if (cell.mine) {
+                            btn.classList.add("mine");
+                            btn.textContent = "💣";
+                        } else if (cell.count > 0) {
+                            btn.textContent = cell.count;
+                            btn.classList.add("n" + cell.count);
+                        }
+                    } else if (cell.flagged) {
+                        btn.textContent = "🚩";
+                    }
+
+                    btn.addEventListener("click", () => handleClick(r, c));
+                    btn.addEventListener("contextmenu", (e) => {
+                        e.preventDefault();
+                        toggleFlag(r, c);
+                    });
+                    boardEl.appendChild(btn);
+                }
+            }
+        }
+
+        // ---------- Buttons ----------
+        document.getElementById("restart").addEventListener("click", newGame);
+        difficultyEl.addEventListener("change", newGame);
+
+        flagBtn.addEventListener("click", () => {
+            flagMode = !flagMode;
+            flagBtn.textContent = "Flag Mode: " + (flagMode ? "On" : "Off");
+            flagBtn.classList.toggle("active", flagMode);
+        });
+
+        newGame();
+    </script>
+</body>
+</html>

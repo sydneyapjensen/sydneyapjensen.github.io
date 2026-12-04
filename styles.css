@@ -1,0 +1,61 @@
+/* 1. The whole page: background color, font family, font color */
+body {
+    background-color: #faf5ee;
+    font-family: Georgia, serif;
+    color: #3b2f2f;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* 2. Headings: font color */
+h1, h2 {
+    color: #6b3e26;
+    text-align: center;
+}
+
+/* 3. Content boxes: the divs for positioning and styling */
+.box {
+    background-color: white;
+    width: 80%;
+    max-width: 900px;
+    margin: 25px auto;
+    padding: 20px;
+    border: 2px solid #d9c3a5;
+    border-radius: 10px;
+}
+
+/* 4. Lists */
+ol, ul {
+    color: #3b2f2f;
+}
+
+/* 5. Images */
+img {
+    max-width: 100%;
+    display: block;
+    margin: 0 auto;
+}
+
+/* 6. Link bar at the top */
+.top-links {
+    background-color: #6b3e26;
+    padding: 12px;
+    text-align: center;
+    color: white;
+    font-size: 18px;
+}
+
+.top-links a {
+    color: white;
+    text-decoration: none;
+    margin: 0 10px;
+}
+
+.top-links a:hover {
+    text-decoration: underline;
+}
+
+/* 7. Lets the wide Tableau graph scroll instead of running off the page */
+.scroll-box {
+    overflow-x: auto;
+}
